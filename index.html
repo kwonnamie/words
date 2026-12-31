@@ -1053,8 +1053,9 @@ var autoOn=false,apTok=0,apPaused=false;
 const apWait=(ms,tk)=>new Promise(r=>{let left=ms;const iv=setInterval(()=>{if(tk!==apTok){clearInterval(iv);return r(false)}if(!apPaused)left-=100;if(left<=0){clearInterval(iv);r(true)}},100)});
 async function autoRun(){const tk=++apTok,w=cur;if(!w)return;const reps=S.set.apRep||2;
   for(let k=0;k<reps;k++){
-    flipped=false;$('card').classList.remove('flip');if(!await apWait(k?700:1500,tk))return;
-    flipped=true;back();$('card').classList.add('flip');while(apPaused){if(!await apWait(100,tk))return}
+    if(k===0){flipped=false;$('card').classList.remove('flip');if(!await apWait(1500,tk))return;
+      flipped=true;back();$('card').classList.add('flip')} /* 두 번째부터는 뒤집힌 면 그대로 소리만 한 번 더 */
+    while(apPaused){if(!await apWait(100,tk))return}
     await speakP(w.en);if(tk!==apTok)return;if(!await apWait(2000,tk))return}
   if(tk!==apTok)return;doneN++;next()}
 function apToggle(){apPaused=!apPaused;$('apPause').textContent=apPaused?'▶ 다시 재생':'⏸ 멈춤';if(apPaused){try{speechSynthesis.cancel()}catch(e){}}}
