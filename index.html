@@ -603,8 +603,10 @@ function speakP(t,rate){t=sayT(t);rate=rate||RATE();return new Promise(res=>{let
 
 // ---- 오늘의 목표 ----
 const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function logStudy(kind,en,r){const k=dayKey();S.log[k]=(S.log[k]||0)+1;S.dl=S.dl||{};for(const o of Object.keys(S.dl))if(o<dayKey(Date.now()-40*DAY))delete S.dl[o];const L=S.dl[k]=S.dl[k]||{w:{},s:0,p:0,nm:[]};
-  if(kind==='w'&&en){if(!(en in L.w)||r!=='o')L.w[en]=r}else if(kind==='s')L.s++;else L.p++}
+function logStudy(kind,en,r){const k=dayKey();S.dl=S.dl||{};for(const o of Object.keys(S.dl))if(o<dayKey(Date.now()-40*DAY))delete S.dl[o];const L=S.dl[k]=S.dl[k]||{w:{},s:0,p:0,nm:[]};
+  /* 같은 카드는 하루에 한 번만 세요 (다른 날엔 다시 세요) */
+  L.u=L.u||{};const id=en?kind+':'+String(en).toLowerCase():null;if(kind==='w'&&en&&(!(en in L.w)||r!=='o'))L.w[en]=r;
+  if(id&&L.u[id])return;if(id)L.u[id]=1;S.log[k]=(S.log[k]||0)+1;if(kind==='s')L.s++;else if(kind==='p')L.p++}
 function streak(){const g=S.set.goal;let d=new Date();d.setHours(12,0,0,0);if((S.log[dayKey(d)]||0)<g)d.setDate(d.getDate()-1);let n=0;while((S.log[dayKey(d)]||0)>=g){n++;d.setDate(d.getDate()-1)}return n}
 
 // ---- 말하기 확인 ----
@@ -800,7 +802,7 @@ function flip(){if(!cur)return;flipped=!flipped;if(flipped&&S.set.auto!==false)s
   if(flipped){back();$('no').disabled=$('yes').disabled=$('tri').disabled=false}}
 function answer(ok){
   if(!flipped)return;if(spPend){clearTimeout(spPend);spPend=null}if(ok===true&&usedHint)ok='t';/* 힌트를 보고 맞히면 △ */const w=cur,p=S.p[w.en]||{b:0,d:0},tri=ok==='t';if(tri)ok=false;
-  if(!(w.en in firstTry)&&w.sent){firstTry[w.en]=tri?'t':ok;logStudy('s')}
+  if(!(w.en in firstTry)&&w.sent){firstTry[w.en]=tri?'t':ok;logStudy('s',w.en)}
   else if(!(w.en in firstTry)&&tri){firstTry[w.en]='t';logStudy(w.pat?'p':'w',w.en,'t'); // △ 헷갈려요: 단계는 그대로, 내일 다시, △ 표시
     p.t=1;p.b=Math.max(1,Math.min(p.b,2));p.d=today()+DAY;S.p[w.en]=p;save();doneN++;next();return}
   else if(!(w.en in firstTry)){firstTry[w.en]=ok;logStudy(w.pat?'p':'w',w.en,ok?'o':'x');
@@ -870,7 +872,7 @@ function drawSwap(){const F=swF(curPat),ids=shuffle(F.it.map((x,i)=>i)).slice(0,
 $('swWords').onclick=e=>{const b=e.target.closest('.bub');if(!b)return;const i=+b.dataset.i,F=swF(curPat),it=F.it[i],sen=swSent(F,it[0]);
   document.querySelectorAll('.bub.on').forEach(x=>x.classList.remove('on'));b.classList.add('on','used');
   $('swBlank').textContent=it[0];$('swBlank').classList.add('fill');$('swKo').textContent=it[1];speak(sen);
-  if(!swUsed[i]){swUsed[i]=1;logStudy('p');save()}};
+  if(!swUsed[i]){swUsed[i]=1;logStudy('p',sen);save()}};
 $('swMore').onclick=drawSwap;$('swBack').onclick=backToPat;
 
 // 문장 조립 퍼즐
@@ -893,9 +895,9 @@ $('pzPool').onclick=e=>{const b=e.target.closest('.blk');if(!b||b.disabled)retur
 $('pzAns').onclick=e=>{const b=e.target.closest('.blk');if(!b||$('pzNext').style.display!=='none')return;const w=pzAns.splice(+b.dataset.a,1)[0];
   const back=[...document.querySelectorAll('#pzPool .blk:disabled')].find(x=>x.dataset.w===w);if(back)back.disabled=false;drawAns()};
 function checkPuz(){const want=toks(pz[0]).join(' ').toLowerCase(),got=pzAns.join(' ').toLowerCase();
-  if(want===got){if(!pzTry)pzOk++;logStudy('p');save();$('pzMsg').innerHTML='✓ 맞았어요! <b>'+esc(pz[0])+'</b>';speak(pz[0]);$('pzNext').style.display=''}
+  if(want===got){if(!pzTry)pzOk++;logStudy('p',pz[0]);save();$('pzMsg').innerHTML='✓ 맞았어요! <b>'+esc(pz[0])+'</b>';speak(pz[0]);$('pzNext').style.display=''}
   else{pzTry++;$('pzMsg').textContent=pzTry>=2?'정답: '+pz[0]:'순서가 조금 달라요. 다시 해 봐요!';$('pzAns').classList.add('shake');setTimeout(()=>$('pzAns').classList.remove('shake'),400);
-    if(pzTry>=2){logStudy('p');save();speak(pz[0]);$('pzNext').style.display=''}else setTimeout(()=>{pzAns=[];document.querySelectorAll('#pzPool .blk').forEach(x=>x.disabled=false);drawAns()},700)}}
+    if(pzTry>=2){logStudy('p',pz[0]);save();speak(pz[0]);$('pzNext').style.display=''}else setTimeout(()=>{pzAns=[];document.querySelectorAll('#pzPool .blk').forEach(x=>x.disabled=false);drawAns()},700)}}
 $('pzNext').onclick=()=>{pzN++;nextPuz()};$('pzReset').onclick=()=>{if($('pzNext').style.display!=='none')return;pzAns=[];document.querySelectorAll('#pzPool .blk').forEach(x=>x.disabled=false);drawAns()};
 $('pzQuit').onclick=backToPat;
 
@@ -908,7 +910,7 @@ function nextQa(){if(qn>=QL.length){$('dTitle').textContent='짝꿍 끝!';$('dTx
   const others=shuffle(ALLQA.filter(x=>x[0].split(' ')[0]!==q[0].split(' ')[0]||!x[2].startsWith(q[2].split(' ')[0]))).filter(x=>x[2]!==q[2]).slice(0,2);
   $('qaOpts').innerHTML=shuffle([q,...others]).map(x=>`<button class="opt" data-ok="${x===q}"><b>${esc(x[2])}</b><small>${esc(x[3])}</small></button>`).join('');speak(q[0])}
 $('qaOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QL[qn];
-  if(b.dataset.ok==='true'){if(!qTry)qOk++;logStudy('p');save();b.classList.add('good');document.querySelectorAll('.opt').forEach(x=>x.disabled=true);$('qaMsg').textContent='✓ 짝꿍을 찾았어요!';speak(q[2]);setTimeout(()=>{qn++;nextQa()},2200)}
+  if(b.dataset.ok==='true'){if(!qTry)qOk++;logStudy('p',q[0]);save();b.classList.add('good');document.querySelectorAll('.opt').forEach(x=>x.disabled=true);$('qaMsg').textContent='✓ 짝꿍을 찾았어요!';speak(q[2]);setTimeout(()=>{qn++;nextQa()},2200)}
   else{qTry++;b.classList.add('bad');b.disabled=true;$('qaMsg').textContent='다른 대답을 골라 봐요'}};
 $('qaSay').onclick=()=>speak(QL[qn][0]);$('qaQuit').onclick=()=>qAll?(show('pat'),renderPat()):backToPat();
 $('qaAll').onclick=()=>startQa(true);
