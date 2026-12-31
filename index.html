@@ -595,7 +595,7 @@ let ttsBad=false;/* Claude 음성(자연스러운 원어민 음성)이 있으면
 const RATE=()=>({slow:.75,mid:.9,fast:1.05})[S.set.spd||'mid'];
 const useC=()=>tts&&!ttsBad&&S.set.vo==='c';
 /* 한 단어만 읽을 때 뜻과 다르게 읽기 쉬운 단어는 소리 나는 대로 바꿔 읽어요 */
-const SAY={close:'cloze',live:'liv',I:'eye',butter:'budder',a:'uh'};const sayT=t=>{t=String(t).replace(/[’‘]/g,"'");return SAY[t]||t};
+const SAY={close:'cloze',live:'liv',I:'eye',butter:'budder',a:'uh',until:'un-till'};const sayT=t=>{t=String(t).replace(/[’‘]/g,"'");return SAY[t]||t};
 function speak(t){t=sayT(t);if(useC()){tts.speak(t,{language:'en',rate:RATE()}).catch(e=>{if(e&&/not_granted|unavailable/.test(e.code||''))ttsBad=true;console.log('tts',e&&e.code);if(ttsBad||(e&&e.code==='rate_limited'))devSpeak(t,RATE())});return}devSpeak(t,RATE())}
 function speakP(t,rate){t=sayT(t);rate=rate||RATE();return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(guard);res()}};const guard=setTimeout(fin,2500+t.length*150/rate);
   if(useC()){tts.speak(t,{language:'en',rate}).then(fin,e=>{if(e&&/not_granted|unavailable/.test(e.code||''))ttsBad=true;console.log('tts',e&&e.code);if(!(ttsBad||(e&&e.code==='rate_limited'))||!devSpeak(t,rate,fin))fin()});return}
