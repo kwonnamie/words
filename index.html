@@ -577,6 +577,8 @@ let andN=0;window.__andCb={};window.__ttsDone=id=>{const f=__andCb[id];delete __
 function devSpeak(t,rate,onend){if(window.AndroidTTS){try{const id='u'+(++andN);if(onend)__andCb[id]=onend;AndroidTTS.speak(t,rate||.9,id);if(onend&&AndroidTTS.isSpeaking){const t0=Date.now();let seen=false;const iv=setInterval(()=>{if(!__andCb[id]){clearInterval(iv);return}let sp=false;try{sp=AndroidTTS.isSpeaking()}catch(e){}if(sp)seen=true;if((seen&&!sp)||(!seen&&Date.now()-t0>1500)||Date.now()-t0>30000){clearInterval(iv);window.__ttsDone(id)}},120)}return true}catch(e){return false}}if(!window.speechSynthesis)return false;return webSpeak(t,rate,onend,0)}
 /* 크롬 음성이 가끔 멈추거나 소리 없이 끝나요. 시작 신호가 없으면 목소리를 바꿔 다시 읽고, 그래도 안 되면 Claude 음성으로 읽어요. */
 let wsN=0;
+/* 아이폰은 첫 터치 때 소리를 한 번 깨워 둬야 음성이 나와요 */
+(function(){const un=()=>{removeEventListener('touchend',un,true);removeEventListener('click',un,true);try{if(window.AndroidTTS||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};addEventListener('touchend',un,true);addEventListener('click',un,true)})();
 function webSpeak(t,rate,onend,tryN){try{const my=++wsN;const ss=speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();if(ss.paused)ss.resume();
   if(voice&&!ss.getVoices().some(v=>v.voiceURI===voice.voiceURI))pickVoice();
   const u=new SpeechSynthesisUtterance(t);const vc=tryN===0?voice:null;if(vc){u.voice=vc;u.lang=vc.lang}else u.lang='en-US';u.rate=rate;u.pitch=1;
@@ -586,7 +588,7 @@ function webSpeak(t,rate,onend,tryN){try{const my=++wsN;const ss=speechSynthesis
     if(tryN===0){setTimeout(()=>{webSpeak(t,rate,onend,1)},60)}
     else if(tts&&!ttsBad){tts.speak(t,{language:'en',rate}).then(()=>{if(onend)onend()},()=>{if(onend)onend()})}
     else if(onend)onend()};
-  setTimeout(()=>{if(!started&&ss.speaking&&!ss.paused)started=true;if(!started&&!fin&&my===wsN)retry()},1300);
+  setTimeout(()=>{if(!started&&(ss.speaking||ss.pending))started=true;if(!started&&!fin&&my===wsN)retry()},2500); /* 아이폰은 첫 소리가 늦게 시작돼요: 읽는 중이면 끊지 않아요 */
   ss.speak(u);if(ss.paused)ss.resume();return true}catch(e){return false}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}});
 let ttsBad=false;/* Claude 음성(자연스러운 원어민 음성)이 있으면 먼저 쓰고, 안 되면 기기 음성 */
@@ -969,7 +971,7 @@ $('nameF').onsubmit=e=>{e.preventDefault();const n=$('nameI').value.trim();if(!n
 const THS=[['','보라','#8b5cf6'],['pink','분홍','#ec4899'],['sky','하늘','#3b8fe0'],['mint','민트','#12a87e'],['yellow','노랑','#e69500']];
 function applyTh(){const r=document.documentElement,k=S.set.th||'';if(k)r.dataset.th=k;else delete r.dataset.th;if(S.set.big)r.dataset.big='1';else delete r.dataset.big;r.style.colorScheme=S.set.dark==='on'?'dark':S.set.dark==='off'?'light':''}
 function dgDraw(){const ua=navigator.userAgent,dev=IOS?(/CriOS/.test(ua)?'아이폰 크롬':/Safari\//.test(ua)&&!/Claude/i.test(ua)?'아이폰 Safari':'아이폰 앱·기타'):/Android/.test(ua)?'안드로이드':'컴퓨터';
-  $('dgT').textContent=`기기: ${dev}\n기기 저장: ${DG.ls} · 시작할 때 기록 ${DG.boot}\n계정 저장: ${DG.acct}${DG.last?' · 마지막 저장 '+DG.last:''}`}
+  $('dgT').textContent=`기기: ${dev}\n기기 저장: ${DG.ls} · 시작할 때 기록 ${DG.boot}\n계정 저장: ${DG.acct}${DG.last?' · 마지막 저장 '+DG.last:''}\n음성: ${window.AndroidTTS?'앱 음성':window.speechSynthesis?((voice?voice.name:'기본')+' · 영어 목소리 '+speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length+'개'):'지원 안 됨'}`}
 function setChips(id,opts,cur,fn){$(id).innerHTML=opts.map(o=>`<button class="chip" aria-pressed="${o[0]===cur}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();applyTh();drawSet()}}
 function drawSet(){drawThs();dgDraw();
   setChips('setSpd',[['slow','🐢 천천히'],['mid','보통'],['fast','🐇 빠르게']],S.set.spd||'mid',v=>{S.set.spd=v;speak('Hello, nice to meet you.')});
