@@ -305,7 +305,7 @@ header h1#ttl{font-size:clamp(24px,6.6vw,34px);white-space:nowrap;overflow:hidde
     <div id="vStamp" style="display:none">
       <h2 class="hh"><svg class="stampI" viewBox="0 0 40 40" aria-hidden="true"><rect x="15" y="2" width="10" height="14" rx="5" fill="#b07a4a"/><rect x="11" y="14" width="18" height="7" rx="2" fill="#8a5528"/><rect x="6" y="20" width="28" height="7" rx="3" fill="#e5383b"/><ellipse cx="20" cy="33" rx="15" ry="5" fill="none" stroke="#e5383b" stroke-width="2.5"/><path d="M14 33h12" stroke="#e5383b" stroke-width="2.5" stroke-linecap="round"/></svg> 어느 레벨 도장을 모을까요?</h2>
       <div id="tierS" class="tierRow"></div>
-      <div class="box stg"><div class="boxH"><b id="stgT">스테이지 도장</b><span class="note" id="stgN"></span></div><div id="stgLv" style="display:none"></div><div id="stgG" class="stgG"></div><p class="note">동그라미를 골라 시작을 누르면 그 스테이지 20단어를 공부해요. 다 외우면 도장 꾹!</p></div>
+      <div class="box stg"><div class="boxH"><b id="stgT">스테이지 도장</b><span class="note" id="stgN"></span></div><div id="stgLv" style="display:none"></div><div id="stgG" class="stgG"></div><button id="lvRevGo" class="apGo" type="button" style="display:none;margin-top:12px"></button><p class="note">동그라미를 골라 시작을 누르면 그 스테이지 20단어를 공부해요. 다 외우면 도장 꾹!</p></div>
       <button class="go" id="stgGo">시작!</button>
     </div>
     <div class="opts">
@@ -530,7 +530,7 @@ let S={p:{},set:{n:10,tiers:[1],shuf:true,topics:TOPICS.slice(0,4).map(t=>t.n)},
 const DG={boot:'없음',ls:'안 됨',acct:'확인 중…',last:''};
 try{localStorage.setItem('hai_t','1');if(localStorage.getItem('hai_t')==='1')DG.ls='됨'}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.p){S=Object.assign(S,s);DG.boot='있음 ('+Object.keys(s.p).length+'단어)'}}catch(e){}
-const fix=()=>{S.log=S.log||{};if(!S.lv6){S.lv6=1;if(Object.keys(S.p||{}).length||Object.keys(S.log||{}).length){const t=S.set.tiers||[1];S.set.tiers=[...new Set(t.flatMap(x=>x===1?[1,2]:[x+1]))].sort()}delete S.set.stLv}S.memo=S.memo||{};S.set.goal=Math.max(5,Math.min(200,Math.round(+S.set.goal)||20));S.set.n=Math.max(5,Math.min(100,Math.round(+S.set.n)||10));let tp=S.set.topics||[];if(tp.includes('기본 단어: 나·너'))tp.push('가리키는 말: 나·너·이것');if(tp.includes('기본 단어: 작은 말'))tp.push('묻는 말: 누구·뭐·어디','인사·대답');const TM={"묻는 말: 누구·뭐·어디": "묻는 말·인사·대답", "인사·대답": "묻는 말·인사·대답", "기분": "기분·몸 상태", "몸 상태": "기분·몸 상태", "날씨·계절": "날씨·계절·자연", "자연·우주": "날씨·계절·자연", "곤충·벌레": "동물·곤충", "동물": "동물·곤충", "채소·식재료": "음식·채소", "음식": "음식·채소", "게임·놀이 말": "취미·놀이·게임", "취미·운동": "취미·놀이·게임", "콩글리시 주의": "외래어·콩글리시", "생활 외래어": "외래어·콩글리시", "몸": "몸·옷", "옷·신발·소품": "몸·옷", "교통": "장소·교통", "장소": "장소·교통"};tp=tp.map(n=>TM[n]||n);const TN=TOPICS.map(t=>t.n);S.set.topics=[...new Set(tp)].filter(n=>TN.includes(n))};fix();
+const fix=()=>{S.log=S.log||{};if(!S.mxInit){S.mxInit=1;for(const k in (S.p||{})){const q=S.p[k];if(q&&(q.t||q.m||q.w))q.mx=1}}if(!S.lv6){S.lv6=1;if(Object.keys(S.p||{}).length||Object.keys(S.log||{}).length){const t=S.set.tiers||[1];S.set.tiers=[...new Set(t.flatMap(x=>x===1?[1,2]:[x+1]))].sort()}delete S.set.stLv}S.memo=S.memo||{};S.set.goal=Math.max(5,Math.min(200,Math.round(+S.set.goal)||20));S.set.n=Math.max(5,Math.min(100,Math.round(+S.set.n)||10));let tp=S.set.topics||[];if(tp.includes('기본 단어: 나·너'))tp.push('가리키는 말: 나·너·이것');if(tp.includes('기본 단어: 작은 말'))tp.push('묻는 말: 누구·뭐·어디','인사·대답');const TM={"묻는 말: 누구·뭐·어디": "묻는 말·인사·대답", "인사·대답": "묻는 말·인사·대답", "기분": "기분·몸 상태", "몸 상태": "기분·몸 상태", "날씨·계절": "날씨·계절·자연", "자연·우주": "날씨·계절·자연", "곤충·벌레": "동물·곤충", "동물": "동물·곤충", "채소·식재료": "음식·채소", "음식": "음식·채소", "게임·놀이 말": "취미·놀이·게임", "취미·운동": "취미·놀이·게임", "콩글리시 주의": "외래어·콩글리시", "생활 외래어": "외래어·콩글리시", "몸": "몸·옷", "옷·신발·소품": "몸·옷", "교통": "장소·교통", "장소": "장소·교통"};tp=tp.map(n=>TM[n]||n);const TN=TOPICS.map(t=>t.n);S.set.topics=[...new Set(tp)].filter(n=>TN.includes(n))};fix();
 
 // ---- saving: this browser + account (db) ----
 /* 기기 기록과 계정 기록이 둘 다 있으면 덮어쓰지 않고 합쳐요: 단어마다 더 많이 외운 쪽, 날마다 더 많이 공부한 쪽 */
@@ -688,6 +688,7 @@ function renderHome(){
   const hv=st.home||'pick';$('vPick').style.display=hv==='pick'?'':'none';$('vStamp').style.display=hv==='stamp'?'':'none';$('hvPick').classList.toggle('on',hv==='pick');$('hvStamp').classList.toggle('on',hv==='stamp');$('hvPick').setAttribute('aria-selected',hv==='pick');$('hvStamp').setAttribute('aria-selected',hv==='stamp');$('topD').style.display=$('progD').style.display=$('cntD').style.display=hv==='pick'?'':'none';
   const SG=stages(sLv),sCur=SG.findIndex(g=>g.filter(mastered).length<g.length);$('stgN').textContent=`도장 ${SG.filter(g=>g.every(mastered)).length}/${SG.length}`;
   $('stgG').innerHTML=SG.map((g,i)=>{const m=g.filter(mastered).length,c=m>=g.length;return `<button class="stp${c?' clr':''}${i===sCur?' cur':''}" data-i="${i}" style="--p:${Math.round(g.reduce((a,w)=>a+Math.min(3,(S.p[w.en]||{}).b||0),0)/(g.length*3)*100)}" aria-label="스테이지 ${sLv}-${i+1}, ${g.length}개 중 ${m}개 외움">${sLv}-${i+1}<small>${c?'CLEAR':m+'/'+g.length}</small></button>`}).join('');
+  {lvRevLv=sLv;const n=lvRevWords(sLv).length;$('lvRevGo').style.display=n?'':'none';$('lvRevGo').innerHTML=`🔁 Lv.${sLv} 헷갈린 단어 복습 <small>✕·△였던 ${n}개</small>`}
   const selI=stgPick&&stgPick[0]===sLv&&stgPick[1]<SG.length?stgPick[1]:(sCur>=0?sCur:0);
   const setSel=i=>{stgNext=[sLv,i];document.querySelectorAll('#stgG .stp').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));$('stgGo').textContent='시작!'};setSel(selI);
   $('stgG').onclick=e=>{const b=e.target.closest('.stp');if(b){stgPick=[sLv,+b.dataset.i];setSel(+b.dataset.i)}};
@@ -720,6 +721,9 @@ let mode='word',newWeak=[],outWeak=[],gBefore=0;
 const weakWords=()=>ALL.filter(w=>S.p[w.en]&&S.p[w.en].w);
 const triWords=()=>ALL.filter(w=>S.p[w.en]&&S.p[w.en].t);
 function startTri(){mode='tri';gBefore=S.log[dayKey()]||0;Q=shuffle(triWords()).slice(0,S.set.n);total=Q.length;doneN=0;known=0;firstTry={};newWeak=[];outWeak=[];show('study');next()}
+/* 레벨 복습: 그 레벨에서 ✕나 △였던 단어만 모아 연습해요. 복습에서 ◯하면 목록에서 빠져요 */
+let lvRevLv=1;const lvRevWords=v=>stages(v).flat().filter(w=>(S.p[w.en]||{}).mx);
+function startLvRev(){mode='lvrev';gBefore=S.log[dayKey()]||0;const ws=lvRevWords(lvRevLv);Q=(S.set.shuf?shuffle(ws.slice()):ws.slice()).slice(0,S.set.n);total=Q.length;doneN=0;known=0;firstTry={};newWeak=[];outWeak=[];show('study');next()}
 function startWeak(){mode='weak';gBefore=S.log[dayKey()]||0;const ws=shuffle(weakWords()).slice(0,S.set.n);Q=ws;total=Q.length;doneN=0;known=0;firstTry={};newWeak=[];outWeak=[];show('study');next()}
 const PAIRG=[["every day","everyday"],["in", "out"], ["on", "off"], ["left", "right"], ["inside", "outside"], ["push", "pull"], ["buy", "sell"], ["win", "lose"], ["easy", "hard"], ["clean", "dirty"], ["high", "low"], ["cheap", "expensive"], ["early", "late"], ["near", "far"], ["strong", "weak"], ["wide", "narrow"], ["top", "bottom"], ["yesterday", "today", "tomorrow"], ["we", "us"], ["they", "them"], ["my", "mine"], ["your", "yours"], ["our", "ours"], ["first", "last"], ["dark", "bright"], ["full", "empty"], ["ask", "answer"], ["teach", "learn"], ["read", "write"], ["cry", "laugh"], ["remember", "forget"], ["sunny", "cloudy"], ["hand", "foot"], ["finger", "toe"], ["elbow", "knee"],["upstairs", "downstairs"], ["up", "down"], ["yes", "no"], ["open", "close"], ["hot", "cold"], ["big", "small"], ["happy", "sad"], ["sit down", "stand up"], ["put on", "take off"], ["east", "west", "south", "north"], ["above", "below"], ["come", "go"], ["give", "take"], ["start", "finish"], ["fast", "slow"], ["tall", "short", "long"], ["old", "new"], ["good", "bad"], ["heavy", "light"], ["wet", "dry"], ["rich", "poor"], ["thick", "thin"], ["huge", "tiny"], ["morning", "night"], ["day", "night"], ["sun", "moon"], ["boy", "girl"], ["man", "woman"], ["mom", "dad"], ["brother", "sister"], ["grandma", "grandpa"], ["uncle", "aunt"], ["son", "daughter"], ["king", "queen"], ["prince", "princess"], ["father", "mother"], ["grandfather", "grandmother"], ["hello", "goodbye", "bye"], ["thank you", "you're welcome"], ["this", "that"], ["these", "those"], ["here", "there"], ["he", "she"], ["his", "her"], ["I", "me"], ["same", "different"], ["safe", "dangerous"], ["true", "wrong"], ["get up", "go to bed"], ["listen", "speak"], ["summer", "winter"], ["spring", "fall"], ["fork", "spoon"], ["shoes", "socks"], ["toothbrush", "toothpaste"], ["throw", "catch"], ["rainy", "snowy"], ["in front of", "behind"], ["plate", "bowl"], ["child", "children"], ["arm", "leg"]];
 const hsh=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -747,7 +751,7 @@ function startStage(v,i){if(v!=null){stgSel=[v,i]}mode='stage';newWeak=[];outWea
   let pick=[...due,...nw,...rest,...done]; /* 스테이지는 묶음 전체를 한 번에 */
   Q=S.set.shuf?shuffle(pick):pick.sort((a,b)=>a.ti-b.ti||a.ord-b.ord);total=Q.length;doneN=0;known=0;firstTry={};show('study');next()}
 function startSession(){
-  if(mode==='weak')return startWeak();if(mode==='stage')return startStage();if(mode==='tri')return startTri();if(mode==='sent')return startSent();newWeak=[];outWeak=[];gBefore=S.log[dayKey()]||0;
+  if(mode==='weak')return startWeak();if(mode==='lvrev')return startLvRev();if(mode==='stage')return startStage();if(mode==='tri')return startTri();if(mode==='sent')return startSent();newWeak=[];outWeak=[];gBefore=S.log[dayKey()]||0;
   const st=S.set,P=pool();
   const byOrder=(a,b)=>a.ti-b.ti||a.tier-b.tier||a.ord-b.ord;
   let due=P.filter(isDue).sort((a,b)=>S.p[a.en].d-S.p[b.en].d||byOrder(a,b));
@@ -777,7 +781,7 @@ function next(){
   if(spOn)$('hint').textContent='✍ 영어 철자를 쓰고 확인을 눌러요';
   if(en1&&S.set.auto!==false)speak(cur.en);micVis();$('fTag').textContent=cur.pat?'✅ 확인하기 · 패턴 '+pad(cur.pat):cur.sent?'🧩 문장 카드':cur.topic+' · Lv.'+cur.tier;
   $('cntTxt').textContent=doneN+' / '+total;$('barI').style.width=(doneN/total*100)+'%';
-  $('apGo').style.display=!autoOn&&doneN===0&&!apList.length&&['word','stage','weak','tri'].includes(mode)&&Q.length>=1?'':'none';
+  $('apGo').style.display=!autoOn&&doneN===0&&!apList.length&&['word','stage','weak','tri','lvrev'].includes(mode)&&Q.length>=1?'':'none';
   if(autoOn)autoRun();
 }
 function back(){if(!cur)return;const en1=S.set.dir==='en';$('bPic').innerHTML=picHTML(cur,true);
@@ -806,10 +810,10 @@ function answer(ok){
   if(!flipped)return;if(spPend){clearTimeout(spPend);spPend=null}if(ok===true&&usedHint)ok='t';/* 힌트를 보고 맞히면 △ */const w=cur,p=S.p[w.en]||{b:0,d:0},tri=ok==='t';if(tri)ok=false;
   if(!(w.en in firstTry)&&w.sent){firstTry[w.en]=tri?'t':ok;logStudy('s',w.en)}
   else if(!(w.en in firstTry)&&tri){firstTry[w.en]='t';logStudy(w.pat?'p':'w',w.en,'t'); // △ 헷갈려요: 단계는 그대로, 내일 다시, △ 표시
-    p.t=1;p.b=Math.max(1,Math.min(p.b,2));p.d=today()+DAY;S.p[w.en]=p;save();doneN++;next();return}
+    p.t=1;p.mx=1;p.b=Math.max(1,Math.min(p.b,2));p.d=today()+DAY;S.p[w.en]=p;save();doneN++;next();return}
   else if(!(w.en in firstTry)){firstTry[w.en]=ok;logStudy(w.pat?'p':'w',w.en,ok?'o':'x');
     if(ok&&!w.pat&&p.b===2){const L=S.dl[dayKey()];if(!L.nm.includes(w.en))L.nm.push(w.en)}
-    if(ok){p.b=Math.min(p.b+1,GAP.length-1);known++;p.t=0}else p.b=1; // 몰라요 → 내일 다시
+    if(ok){p.b=Math.min(p.b+1,GAP.length-1);known++;p.t=0;if(mode==='lvrev')p.mx=0}else{p.b=1;p.mx=1} // 몰라요 → 내일 다시
     // 약점 단어장: 3번 틀리면 들어가고, 연속 3번 맞히면 빠져요
     if(ok){p.s=(p.s||0)+1;if(p.w&&p.s>=3){p.w=0;p.m=0;outWeak.push(w)}}
     else{p.s=0;p.m=(p.m||0)+1;if(!p.w&&p.m>=3){p.w=1;newWeak.push(w)}}
@@ -966,7 +970,7 @@ $('memoF').onclick=e=>e.stopPropagation();$('memoI').onkeydown=e=>e.stopPropagat
 $('memoF').onsubmit=e=>{e.preventDefault();S.memo=S.memo||{};const v=$('memoI').value.trim();if(v)S.memo[cur.en]=v;else delete S.memo[cur.en];save();memoShow();$('memoF').style.display='none'};$('triGo').onclick=startTri;
 document.addEventListener('keydown',e=>{if($('study').style.display!=='block')return;if(e.key==='ArrowRight')answer(true);if(e.key==='ArrowLeft')answer(false);if(e.key==='ArrowDown')answer('t')});
 $('hvPick').onclick=()=>{S.set.home='pick';save();renderHome()};$('hvStamp').onclick=()=>{S.set.home='stamp';save();renderHome()};
-$('start').onclick=()=>{mode='word';startSession()};$('stgGo').onclick=()=>{if(stgNext)startStage(stgNext[0],stgNext[1])};$('sentGo').onclick=startSent;$('weakGo').onclick=startWeak;$('again').onclick=()=>mode==='stage'?(stages(stgSel[0])[stgSel[1]+1]?startStage(stgSel[0],stgSel[1]+1):startStage()):mode==='pcard'||mode==='pspeak'?startPCard(mode==='pspeak'):mode==='puz'?startPuz(pzK):mode==='qa'||mode==='qaall'?startQa(mode==='qaall'):startSession();
+$('start').onclick=()=>{mode='word';startSession()};$('stgGo').onclick=()=>{if(stgNext)startStage(stgNext[0],stgNext[1])};$('sentGo').onclick=startSent;$('weakGo').onclick=startWeak;$('lvRevGo').onclick=startLvRev;$('again').onclick=()=>mode==='lvrev'?(lvRevWords(lvRevLv).length?startLvRev():(mode='word',show('home'),renderHome())):mode==='stage'?(stages(stgSel[0])[stgSel[1]+1]?startStage(stgSel[0],stgSel[1]+1):startStage()):mode==='pcard'||mode==='pspeak'?startPCard(mode==='pspeak'):mode==='puz'?startPuz(pzK):mode==='qa'||mode==='qaall'?startQa(mode==='qaall'):startSession();
 $('quit').onclick=$('home2').onclick=()=>{apList=[];$('apEndBar').style.display='none';if(autoOn){autoOn=false;apTok++;$('study').classList.remove('auto');$('autoBar').style.display='none';try{speechSynthesis.cancel()}catch(e){}}cur=null;stopMic();if(mode==='qaall'){mode='word';show('pat');renderPat();return}if(['pcard','pspeak','puz','qa'].includes(mode)&&curPat){mode='word';openPat(curPat.no);return}mode='word';show('home');renderHome()};
 $('allT').onclick=()=>{S.set.topics=TOPICS.map(t=>t.n);save();renderHome()};
 $('noT').onclick=()=>{S.set.topics=[];save();renderHome()};
